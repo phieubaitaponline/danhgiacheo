@@ -252,6 +252,22 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px 20p
 .banner{display:block}
 @media (max-width:560px){.logo span:last-child{display:none}.lop-badge{font-size:.85rem;padding:5px 10px}.topbar{gap:6px;padding:8px 10px}
   .tb-btn{width:38px;height:38px;font-size:1.05rem}.banner{font-size:1.1rem}}
+
+/* ---------- chưa thanh toán + đặt mua ---------- */
+.dt-chim{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27520%27%20height%3D%27300%27%3E%3Ctext%20x%3D%27260%27%20y%3D%27160%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-24%20260%20150%29%27%20font-family%3D%27Arial%2C%20Helvetica%2C%20sans-serif%27%20font-size%3D%2730%27%20font-weight%3D%27800%27%20letter-spacing%3D%273%27%20fill%3D%27rgb%28200%2C30%2C30%29%27%20fill-opacity%3D%270.085%27%3ED%C3%99NG%20TH%E1%BB%AC%20%C2%B7%20CH%C6%AFA%20THANH%20TO%C3%81N%3C/text%3E%3C/svg%3E");background-repeat:repeat;background-size:520px 300px}
+.dt-tem{position:fixed;left:10px;bottom:12px;z-index:2147483001;pointer-events:none;transform:rotate(-7deg);
+  border:3px double #C62828;border-radius:10px;padding:5px 12px 4px;background:rgba(255,255,255,.88);color:#C62828;
+  text-align:center;font-family:Arial,Helvetica,sans-serif;line-height:1.15;box-shadow:0 2px 8px rgba(198,40,40,.18)}
+.dt-tem b{display:block;font-size:17px;font-weight:900;letter-spacing:.14em}
+.dt-tem i{display:block;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.07em}
+.dat-mua{position:fixed;right:14px;bottom:14px;z-index:2147483002;display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  background:linear-gradient(135deg,#FF6B6B,#FF9F43);color:#fff;font-weight:800;font-size:1.1rem;padding:12px 20px;border-radius:999px;
+  box-shadow:0 6px 0 #C94A3A,0 10px 24px rgba(226,67,75,.35);animation:muaNhun 2.2s ease-in-out infinite}
+.dat-mua:active{transform:translateY(4px);box-shadow:0 2px 0 #C94A3A}
+@keyframes muaNhun{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+main{padding-bottom:110px}
+@media (max-width:600px){.dt-tem{left:6px;bottom:8px;padding:3px 8px 2px}.dt-tem b{font-size:13px}.dt-tem i{font-size:8.5px}
+  .dt-chim{background-size:380px 220px}.dat-mua{right:8px;bottom:10px;font-size:.95rem;padding:9px 14px}}
 </style>
 </head>
 <body>
@@ -267,6 +283,10 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px 20p
 <main id="app"></main>
 <canvas id="confetti"></canvas>
 <div id="toast"></div>
+<div class="dt-chim" aria-hidden="true"></div>
+<div class="dt-tem" role="note" aria-label="Bản dùng thử, chưa thanh toán"><b>DÙNG THỬ</b><i>CHƯA THANH TOÁN</i></div>
+<a class="dat-mua" href="https://zalo.me/0364916102" target="_blank" rel="noopener">🛒 Đặt mua</a>
+
 <script>
 "use strict";
 /* ================= DỮ LIỆU CỐ ĐỊNH ================= */
