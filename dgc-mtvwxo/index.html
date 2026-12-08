@@ -250,24 +250,22 @@ main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px 20p
 #net.show{display:inline-block}
 .spin{display:inline-block;animation:spin 1.2s linear infinite}
 .banner{display:block}
+.mode-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 18px;font-size:1.1rem}
+.mode-box small{flex-basis:100%;font-size:.95rem}
+.mode-box .ratio{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-weight:700}
+.chip.sm{padding:4px 12px}
+.co-panel{margin-top:14px}
+.co-btn{flex-direction:row;text-align:left}
+.co-btn span{display:flex;flex-direction:column;line-height:1.15}
+.co-btn small{font-size:.85rem;font-weight:700;opacity:.8}
+.co-btn.done{border-color:#3CCB7F}
+.co-btn.done small{color:#1F8A4C;opacity:1}
+.cm-co{border:3px solid #7B5CFF;background:#F5F2FF}
+.cm-co .from{color:#5B3FD9}
+.co-ic{font-size:1.8rem}
 @media (max-width:560px){.logo span:last-child{display:none}.lop-badge{font-size:.85rem;padding:5px 10px}.topbar{gap:6px;padding:8px 10px}
   .tb-btn{width:38px;height:38px;font-size:1.05rem}.banner{font-size:1.1rem}}
 
-/* ---------- chưa thanh toán + đặt mua ---------- */
-.dt-chim{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27520%27%20height%3D%27300%27%3E%3Ctext%20x%3D%27260%27%20y%3D%27160%27%20text-anchor%3D%27middle%27%20transform%3D%27rotate%28-24%20260%20150%29%27%20font-family%3D%27Arial%2C%20Helvetica%2C%20sans-serif%27%20font-size%3D%2730%27%20font-weight%3D%27800%27%20letter-spacing%3D%273%27%20fill%3D%27rgb%28200%2C30%2C30%29%27%20fill-opacity%3D%270.085%27%3ED%C3%99NG%20TH%E1%BB%AC%20%C2%B7%20CH%C6%AFA%20THANH%20TO%C3%81N%3C/text%3E%3C/svg%3E");background-repeat:repeat;background-size:520px 300px}
-.dt-tem{position:fixed;left:10px;bottom:12px;z-index:2147483001;pointer-events:none;transform:rotate(-7deg);
-  border:3px double #C62828;border-radius:10px;padding:5px 12px 4px;background:rgba(255,255,255,.88);color:#C62828;
-  text-align:center;font-family:Arial,Helvetica,sans-serif;line-height:1.15;box-shadow:0 2px 8px rgba(198,40,40,.18)}
-.dt-tem b{display:block;font-size:17px;font-weight:900;letter-spacing:.14em}
-.dt-tem i{display:block;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.07em}
-.dat-mua{position:fixed;right:14px;bottom:14px;z-index:2147483002;display:inline-flex;align-items:center;gap:8px;text-decoration:none;
-  background:linear-gradient(135deg,#FF6B6B,#FF9F43);color:#fff;font-weight:800;font-size:1.1rem;padding:12px 20px;border-radius:999px;
-  box-shadow:0 6px 0 #C94A3A,0 10px 24px rgba(226,67,75,.35);animation:muaNhun 2.2s ease-in-out infinite}
-.dat-mua:active{transform:translateY(4px);box-shadow:0 2px 0 #C94A3A}
-@keyframes muaNhun{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-main{padding-bottom:110px}
-@media (max-width:600px){.dt-tem{left:6px;bottom:8px;padding:3px 8px 2px}.dt-tem b{font-size:13px}.dt-tem i{font-size:8.5px}
-  .dt-chim{background-size:380px 220px}.dat-mua{right:8px;bottom:10px;font-size:.95rem;padding:9px 14px}}
 </style>
 </head>
 <body>
@@ -283,10 +281,6 @@ main{padding-bottom:110px}
 <main id="app"></main>
 <canvas id="confetti"></canvas>
 <div id="toast"></div>
-<div class="dt-chim" aria-hidden="true"></div>
-<div class="dt-tem" role="note" aria-label="Bản dùng thử, chưa thanh toán"><b>DÙNG THỬ</b><i>CHƯA THANH TOÁN</i></div>
-<a class="dat-mua" href="https://zalo.me/0364916102" target="_blank" rel="noopener">🛒 Đặt mua</a>
-
 <script>
 "use strict";
 /* ================= DỮ LIỆU CỐ ĐỊNH ================= */
@@ -420,11 +414,19 @@ function updMute(){$('#muteBtn').textContent=SFX.muted?'🔇':'🔊'}
 
 /* ================= SỐ LIỆU, XẾP HẠNG ================= */
 const valid=vs=>(vs||[]).filter(v=>v.st!=='Loại');
-function ranking(votes){const v=valid(votes);
-  return GROUPS.map(g=>{const vs=v.filter(x=>x.to===g.id),avg={};
-    CRITERIA.forEach(cr=>avg[cr.k]=vs.length?vs.reduce((s,x)=>s+x.scores[cr.k],0)/vs.length:0);
+const MODE_NAME={hs:'Nhóm bạn chấm',gv:'Cô chấm',kh:'Kết hợp'};
+const peerV=vs=>valid(vs).filter(v=>v.from>0), coV=vs=>valid(vs).filter(v=>v.from===0);
+const need=m=>m==='gv'?4:m==='kh'?16:12;
+const usedV=(vs,m)=>m==='gv'?coV(vs):m==='hs'?peerV(vs):valid(vs);
+/* hs: TB nhóm bạn · gv: điểm cô · kh: cô×tỉ lệ + nhóm bạn×(1−tỉ lệ) (thiếu bên nào thì dùng bên còn lại) */
+function ranking(votes,mode='hs',ratio=50){const r=ratio/100;
+  const mean=(vs,k)=>vs.reduce((s,x)=>s+x.scores[k],0)/vs.length;
+  return GROUPS.map(g=>{const pv=mode==='gv'?[]:peerV(votes).filter(x=>x.to===g.id),tv=mode==='hs'?[]:coV(votes).filter(x=>x.to===g.id),avg={};
+    const vs=[...tv,...pv];
+    CRITERIA.forEach(cr=>{const p=pv.length?mean(pv,cr.k):null,t=tv.length?mean(tv,cr.k):null;
+      avg[cr.k]=p!=null&&t!=null?t*r+p*(1-r):(p??t??0)});
     const total=vs.length?CRITERIA.reduce((s,cr)=>s+avg[cr.k],0)/CRITERIA.length:0;
-    return{g,vs,avg,total,ten:Math.round(total*20)/10}})
+    return{g,vs,pv,tv,avg,total,ten:Math.round(total*20)/10}})
   .sort((a,b)=>b.total-a.total||b.avg.nd-a.avg.nd||b.vs.length-a.vs.length||a.g.id-b.g.id)}
 
 /* ================= TẢI DỮ LIỆU ================= */
@@ -483,6 +485,15 @@ S.group=()=>{const g=G(dev.group);
   const others=GROUPS.filter(x=>x.id!==g.id),isDone=o=>st.done.includes(vkey(g.id,o.id)),
     isPend=o=>pending.some(p=>p.lop===dev.lop&&p.from===g.id&&p.to===o.id),done=others.filter(isDone).length;
   let banner='';
+  if(st.mode==='gv')return `
+ <div class="me card" style="--c:${g.color};--l:${g.light}">
+  <span class="bob">${mascot(g,84)}</span>
+  <div><h2>${g.name} · ${g.nick}</h2><p>Lớp ${esc(dev.lop)} · Buổi ${st.buoi} · iPad của nhóm em</p></div>
+ </div>
+ <div class="banner calm">👩‍🏫 Buổi này <b>cô chấm điểm</b> các nhóm. Các nhóm lắng nghe, cổ vũ bạn và chờ cô công bố kết quả nhé!</div>
+ ${st.current?`<div class="banner" style="background:${G(st.current).color}">🎤 <b>${G(st.current).name} · ${G(st.current).nick}</b> đang trình bày</div>`:''}
+ <div class="tgrid" style="margin-top:18px">${GROUPS.map((o,i)=>`<div class="tcard pop-in ${o.id===g.id?'':'self'} ${st.current===o.id?'live':''}" style="--c:${o.color};--l:${o.light};animation-delay:${i*.08}s">${mascot(o,80)}<b>${o.name}</b><small>${o.nick}</small></div>`).join('')}</div>
+ <button class="link-btn" data-act="home">↩ Đổi nhóm / đổi lớp</button>`;
   if(st.locked)banner=`<div class="banner calm">🔒 Cô đã khoá phần chấm. Chờ cô mở lại nhé!</div>`;
   else if(st.current&&st.current===g.id)banner=`<div class="banner" style="background:${g.color}">🌟 Đến lượt nhóm em trình bày! Cố lên nào!</div>`;
   else if(st.current){const p=G(st.current);banner=`<div class="banner" style="background:${p.color}">🎤 <b>${p.name} · ${p.nick}</b> đang trình bày – lắng nghe rồi chấm nhé!</div>`}
@@ -500,12 +511,12 @@ S.group=()=>{const g=G(dev.group);
  ${done===3?`<div class="all-done card pop-in">🎉 Tuyệt vời! Nhóm em đã chấm xong cả 3 nhóm bạn.<br><small style="color:var(--muted)">Chờ cô công bố kết quả nhé!</small></div>`:''}
  <button class="link-btn" data-act="home">↩ Đổi nhóm / đổi lớp</button>`};
 
-S.rate=()=>{const t=G(view.t),me=G(dev.group),d=view.draft;
+S.rate=()=>{const t=G(view.t),d=view.draft,co=!!view.co,me=co?null:G(dev.group);
   return `
  <div class="rate-head card" style="--c:${t.color};--l:${t.light}">
-  <button class="back" data-act="backGroup" aria-label="Quay lại">←</button>
+  <button class="back" data-act="${co?'toTeacher':'backGroup'}" aria-label="Quay lại">←</button>
   <span class="wiggle">${mascot(t,90)}</span>
-  <div><h2>Chấm điểm <span>${t.name} · ${t.nick}</span></h2><p>Người chấm: ${me.name} · ${me.nick} · Lớp ${esc(dev.lop)}</p></div>
+  <div><h2>${co?'Cô chấm':'Chấm điểm'} <span>${t.name} · ${t.nick}</span></h2><p>${co?'👩‍🏫 Người chấm: Cô giáo · Lớp '+esc(tlop):`Người chấm: ${me.name} · ${me.nick} · Lớp ${esc(dev.lop)}`}</p></div>
  </div>
  <div class="crit-grid">${CRITERIA.map((cr,i)=>{const val=d.scores[cr.k]||0;return `
   <div class="crit card pop-in" id="crit-${cr.k}" style="animation-delay:${i*.07}s">
@@ -526,11 +537,25 @@ S.teacher=()=>{
     <button class="chip add" data-act="addLop">➕ Thêm lớp</button><button class="chip" data-act="logout" title="Thoát">🚪</button></div>`;
   if(!lopsList||!lopsList.length)return head+`<div class="card panel pop-in" style="margin-top:16px;text-align:center"><h3>Chưa có lớp nào</h3><p>Bấm <b>➕ Thêm lớp</b> để tạo lớp (ví dụ 8A1). iPad của các nhóm sẽ thấy lớp ngay.</p></div>`;
   if(!tst||tst.lop!==tlop){refreshT();return head+loading('Đang tải lớp '+esc(tlop)+'…')}
-  const c=tst,vv=valid(c.votes),n=vv.length,by={};c.votes.forEach(v=>by[vkey(v.from,v.to)]=v);
+  const c=tst,m=c.mode||'hs',pn=peerV(c.votes).length,cn=coV(c.votes).length,n=usedV(c.votes,m).length,by={};c.votes.forEach(v=>by[vkey(v.from,v.to)]=v);
   const start=c.start?new Date(c.start).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'';
+  const modeBox=`<div class="mode-box card">
+   <b>🎯 Kiểu chấm:</b>${Object.entries({hs:'👥 Nhóm bạn chấm',gv:'👩‍🏫 Cô chấm',kh:'🤝 Kết hợp'}).map(([k,lb])=>`<button class="chip ${m===k?'on':''}" data-act="setMode" data-m="${k}">${lb}</button>`).join('')}
+   ${m==='kh'?`<span class="ratio">Điểm cô chiếm: ${[30,50,70].map(x=>`<button class="chip sm ${c.ratio===x?'on':''}" data-act="setRatio" data-r="${x}">${x}%</button>`).join('')}</span>`:''}
+   <small class="muted">${m==='hs'?'Mỗi nhóm chấm 3 nhóm bạn trên iPad (12 phiếu).':m==='gv'?'Chỉ cô chấm 4 nhóm; iPad các nhóm chỉ xem.':`Điểm cuối = điểm cô × ${c.ratio}% + điểm nhóm bạn × ${100-c.ratio}%.`}</small></div>`;
+  const coPanel=m==='hs'?'':`<div class="panel card co-panel">
+   <h3>✍️ Cô chấm các nhóm <span class="muted" style="font-size:1rem">(${cn}/4)</span></h3>
+   <div class="now-btns">${GROUPS.map(g=>{const v=by[vkey(0,g.id)];return `<button class="now-btn co-btn ${v?'done':''}" style="--c:${g.color};--l:${g.light}" data-act="coRate" data-t="${g.id}">${mascot(g,40)}<span>${g.name}<small>${v?'✓ Đã chấm · sửa':'Chấm ngay'}</small></span></button>`}).join('')}</div></div>`;
   return head+`
  <div class="buoi"><span>📅 Buổi số <b>${c.buoi}</b>${start?' · bắt đầu '+start:''}</span><span class="sp"></span><button class="chip" data-act="newSession">🆕 Bắt đầu buổi mới</button></div>
- <div class="t-grid">
+ ${modeBox}${m==='gv'?`<div class="t-grid">
+  <div class="panel card">
+   <h3>🎤 Nhóm đang trình bày</h3>
+   <div class="now-btns">${GROUPS.map(g=>`<button class="now-btn ${c.current===g.id?'on':''}" style="--c:${g.color};--l:${g.light}" data-act="setNow" data-g="${g.id}">${mascot(g,40)}${g.name}</button>`).join('')}</div>
+   <button class="now-off ${!c.current?'on':''}" data-act="setNow" data-g="0">Chưa nhóm nào trình bày</button>
+  </div>${coPanel}</div>`:''}
+ ${m!=='gv'?coPanel:''}
+ <div class="t-grid" ${m==='gv'?'style="display:none"':''}>
   <div class="panel card">
    <h3>🎤 Nhóm đang trình bày</h3>
    <div class="now-btns">${GROUPS.map(g=>`<button class="now-btn ${c.current===g.id?'on':''}" style="--c:${g.color};--l:${g.light}" data-act="setNow" data-g="${g.id}">${mascot(g,40)}${g.name}</button>`).join('')}</div>
@@ -538,8 +563,8 @@ S.teacher=()=>{
    <p style="color:var(--muted);margin:10px 0 0">Bấm tên nhóm → 3 iPad còn lại hiện "đang trình bày" và nhắc chấm (sau vài giây).</p>
   </div>
   <div class="panel card">
-   <h3>📩 Phiếu đã nhận</h3>
-   <div style="display:flex;align-items:center;gap:14px"><span class="big-count">${n}/12</span><div class="track" style="flex:1;--c:#7B5CFF"><i style="width:${n/12*100}%"></i></div></div>
+   <h3>📩 Phiếu nhóm bạn đã nhận</h3>
+   <div style="display:flex;align-items:center;gap:14px"><span class="big-count">${pn}/12</span><div class="track" style="flex:1;--c:#7B5CFF"><i style="width:${pn/12*100}%"></i></div></div>
    <table class="matrix"><tr><th>Chấm ↓ / Được chấm →</th>${GROUPS.map(g=>`<th class="g" style="--c:${g.color}">N${g.id}</th>`).join('')}</tr>
     ${GROUPS.map(a=>`<tr><th class="g" style="--c:${a.color}">${a.name}</th>${GROUPS.map(b=>{if(a.id===b.id)return '<td class="self">—</td>';
       const v=by[vkey(a.id,b.id)];if(!v)return '<td class="wait">…</td>';
@@ -548,18 +573,19 @@ S.teacher=()=>{
   </div>
  </div>
  <div class="t-actions">
-  <button class="btn" style="--c:#7B5CFF" data-act="lock">${c.locked?'🔓 Mở lại phần chấm':'🔒 Khoá phần chấm'}</button>
+  <button class="btn" style="--c:#7B5CFF;${m==='gv'?'display:none':''}" data-act="lock">${c.locked?'🔓 Mở lại phần chấm':'🔒 Khoá phần chấm'}</button>
   <button class="btn ghost" data-act="delLop">🗑 Bỏ lớp ${esc(tlop)} khỏi danh sách</button>
  </div>
  <div class="publish"><button class="btn big" style="--c:#FF6B6B" data-act="publish" ${n?'':'disabled'}>🏆 Công bố kết quả</button></div>
  <div class="note">ℹ️ Mọi phiếu lưu trong Google Sheet của cô (trang "Phiếu đánh giá"). "Buổi mới" chỉ làm trống bảng chấm, phiếu cũ vẫn giữ trong Sheet.</div>`};
 
-S.reveal=()=>{const R=view.rank,stg=view.stage,n=valid(view.votes).length;
+S.reveal=()=>{const R=view.rank,stg=view.stage,m=view.mode||'hs',n=usedV(view.votes,m).length;
+  const cach=m==='gv'?'xếp hạng theo điểm cô chấm':m==='kh'?`điểm cô ${view.ratio}% + nhóm bạn ${100-view.ratio}%`:'xếp hạng theo điểm trung bình các nhóm bạn chấm';
   if(stg==='intro')return `
  <div class="reveal-intro">
   <div class="parade">${GROUPS.map((g,i)=>`<span class="bob" style="animation-delay:${i*.2}s">${mascot(g,110)}</span>`).join('')}</div>
-  <h1 class="title">Kết quả đánh giá chéo</h1>
-  <p class="sub">Lớp ${esc(view.lop)} · Buổi ${view.buoi} · ${n}/12 phiếu · xếp hạng theo điểm trung bình các nhóm bạn chấm</p>
+  <h1 class="title">${m==='gv'?'Kết quả cô chấm':'Kết quả đánh giá nhóm'}</h1>
+  <p class="sub">Lớp ${esc(view.lop)} · Buổi ${view.buoi} · ${n}/${need(m)} phiếu · ${cach}</p>
   <button class="btn big" style="--c:#FFB830" data-act="startReveal">🥁 Bắt đầu công bố!</button>
   <div style="margin-top:16px"><button class="link-btn" data-act="toTeacher">← Về trang giáo viên</button></div>
  </div>`;
@@ -587,14 +613,14 @@ S.reveal=()=>{const R=view.rank,stg=view.stage,n=valid(view.votes).length;
     <div class="tot"><strong>${it.vs.length?fmt(it.ten):'–'}</strong>điểm /10</div></div>
    ${CRITERIA.map((cr,i)=>`<div class="bar"><span>${cr.icon} ${cr.name}</span><div class="track"><i style="width:${it.avg[cr.k]/5*100}%;animation-delay:${.3+r*.12+i*.1}s"></i></div><b>${fmt(it.avg[cr.k])}</b></div>`).join('')}
   </div>`}).join('')}</div>
- <p class="note">Điểm mỗi tiêu chí là trung bình số sao (1–5) của các nhóm bạn chấm. Điểm /10 = trung bình 4 tiêu chí × 2. Bằng điểm thì xét tiêu chí Nội dung.</p>`;
-  if(stg==='comments'){const t=G(view.tab||R[0].g.id),vs=valid(view.votes).filter(v=>v.to===t.id).sort((a,b)=>a.from-b.from);
+ <p class="note">${m==='gv'?'Điểm mỗi tiêu chí là số sao (1–5) cô chấm.':m==='kh'?`Điểm mỗi tiêu chí = sao cô chấm × ${view.ratio}% + trung bình sao các nhóm bạn × ${100-view.ratio}% (thiếu một bên thì lấy bên còn lại).`:'Điểm mỗi tiêu chí là trung bình số sao (1–5) của các nhóm bạn chấm.'} Điểm /10 = trung bình 4 tiêu chí × 2. Bằng điểm thì xét tiêu chí Nội dung.</p>`;
+  if(stg==='comments'){const t=G(view.tab||R[0].g.id),vs=usedV(view.votes,m).filter(v=>v.to===t.id).sort((a,b)=>a.from-b.from);
     return nav+`
  <div class="tabs">${R.map((it,r)=>`<button class="tab ${it.g.id===t.id?'on':''}" style="--c:${it.g.color};--l:${it.g.light}" data-act="tab" data-g="${it.g.id}">${mascot(it.g,38)}${MEDAL[r]} ${it.g.name}</button>`).join('')}</div>
- <h2 style="text-align:center;margin:14px 0 0">Các nhóm bạn nhận xét <span style="color:${t.dark}">${t.name} · ${t.nick}</span></h2>
- <div class="cm-grid">${vs.length?vs.map((v,i)=>{const f=G(v.from),avg=CRITERIA.reduce((s,cr)=>s+v.scores[cr.k],0)/4;return `
-  <div class="cm card" style="--c:${f.color};animation-delay:${i*.15}s">
-   <div class="from">${mascot(f,44)} ${f.name} · ${f.nick}</div>
+ <h2 style="text-align:center;margin:14px 0 0">${m==='gv'?'Cô nhận xét':m==='kh'?'Cô và các nhóm bạn nhận xét':'Các nhóm bạn nhận xét'} <span style="color:${t.dark}">${t.name} · ${t.nick}</span></h2>
+ <div class="cm-grid">${vs.length?vs.map((v,i)=>{const f=v.from?G(v.from):null,avg=CRITERIA.reduce((s,cr)=>s+v.scores[cr.k],0)/4;return `
+  <div class="cm card ${f?'':'cm-co'}" style="--c:${f?f.color:'#7B5CFF'};animation-delay:${i*.15}s">
+   <div class="from">${f?`${mascot(f,44)} ${f.name} · ${f.nick}`:'<span class="co-ic">👩‍🏫</span> Cô nhận xét'}</div>
    <div class="mini-stars">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))} <small style="color:var(--muted)">${fmt(avg)}/5</small></div>
    <p><span class="lb">👍 Làm tốt:</span> ${esc(v.good)}</p><p><span class="lb">💡 Nên cải thiện:</span> ${esc(v.bad)}</p></div>`}).join(''):
    '<div class="cm card" style="grid-column:1/-1;text-align:center">Chưa có nhận xét nào cho nhóm này.</div>'}</div>`}
@@ -613,7 +639,7 @@ A.retryLops=()=>{lopsErr=false;lopsList=null;SFX.click();render(false)};
 A.lop=el=>{dev.lop=el.dataset.lop;st=null;saveDev();SFX.pop();render(false)};
 A.pickGroup=el=>{if(!dev.lop)return;dev.group=+el.dataset.g;st=null;saveDev();SFX.whoosh();burstAt(el,40,.6);setTimeout(()=>go('group'),180)};
 A.backGroup=()=>{SFX.click();go('group')};
-A.rate=async el=>{const t=+el.dataset.t;if(st&&st.locked){SFX.click();await refreshState();if(view.name!=='group')return;
+A.rate=async el=>{const t=+el.dataset.t;if(st&&st.mode==='gv'){SFX.error();toast('👩‍🏫 Buổi này cô chấm điểm');return}if(st&&st.locked){SFX.click();await refreshState();if(view.name!=='group')return;
     if(st&&st.locked){SFX.error();toast('🔒 Cô đang khoá phần chấm');return}}
   const p=pending.find(x=>x.lop===dev.lop&&x.from===dev.group&&x.to===t),old=p||(st&&st.mine||[]).find(v=>v.to===t);SFX.whoosh();
   go('rate',{t,draft:old?{scores:{...old.scores},good:old.good,bad:old.bad}:{scores:{},good:'',bad:''}})};
@@ -625,12 +651,21 @@ A.chip=el=>{const f=el.dataset.f,ta=$('#ta-'+f),cur=ta.value.trim().replace(/[.;
   ta.value=(cur?cur+'; '+el.textContent:el.textContent).slice(0,300);view.draft[f]=ta.value;el.classList.add('used');$('#box-'+f).classList.remove('need');SFX.pop()};
 let sending=false;
 A.submit=async el=>{if(sending)return;const d=view.draft;
-  if(st&&st.locked){SFX.error();toast('🔒 Cô đang khoá phần chấm');return}
+  if(!view.co&&st&&st.locked){SFX.error();toast('🔒 Cô đang khoá phần chấm');return}
   const miss=CRITERIA.filter(cr=>!d.scores[cr.k]);const bad=['good','bad'].filter(f=>(d[f]||'').trim().length<3);
   if(miss.length||bad.length){SFX.error();miss.forEach(cr=>{const e=$('#crit-'+cr.k);e.classList.remove('need');void e.offsetWidth;e.classList.add('need')});
     bad.forEach(f=>{const e=$('#box-'+f);e.classList.remove('need');void e.offsetWidth;e.classList.add('need')});
     (miss.length?$('#crit-'+miss[0].k):$('#box-'+bad[0])).scrollIntoView({behavior:'smooth',block:'center'});
-    toast(miss.length?`⭐ Còn ${miss.length} tiêu chí chưa chấm sao`:'✍️ Em hãy viết nhận xét (ít nhất vài chữ)');return}
+    toast(miss.length?`⭐ Còn ${miss.length} tiêu chí chưa chấm sao`:view.co?'✍️ Cô viết nhận xét (ít nhất vài chữ)':'✍️ Em hãy viết nhận xét (ít nhất vài chữ)');return}
+  if(view.co){const t=G(view.t);sending=true;el.disabled=true;el.innerHTML='<span class="spin">⏳</span> Đang gửi…';SFX.whoosh();
+    try{const j=await api('tvote',{ma:tcode,lop:tlop,to:t.id,scores:{...d.scores},good:d.good.trim(),bad:d.bad.trim()});
+      tst={lop:j.lop,buoi:j.buoi,start:j.start,current:j.current,locked:j.locked,mode:j.mode,ratio:j.ratio,lops:j.lops,votes:j.votes};lopsList=j.lops;
+      sending=false;SFX.success();burstAt(el,110,1.1);
+      overlay(`<div style="font-size:5rem" class="bob">👩‍🏫</div><h2>${j.edit?'Đã cập nhật!':'Cô đã chấm xong!'} 🎉</h2>
+       <p style="font-size:1.2rem">Phiếu cho <b style="color:${t.dark}">${t.name} · ${t.nick}</b> đã lưu vào Google Sheet</p>
+       <button class="btn" style="--c:#7B5CFF" data-act="closeToTeacher">Về trang giáo viên ➜</button>`)}
+    catch(e){sending=false;el.disabled=false;el.innerHTML='🚀 Gửi đánh giá';tErr(e)}
+    return}
   const t=G(view.t),me=G(dev.group),payload={lop:dev.lop,from:me.id,to:t.id,scores:{...d.scores},good:d.good.trim(),bad:d.bad.trim()};
   sending=true;el.disabled=true;el.innerHTML='<span class="spin">⏳</span> Đang gửi…';SFX.whoosh();
   let queued=false,isEdit=false;
@@ -647,6 +682,12 @@ A.submit=async el=>{if(sending)return;const d=view.draft;
    <button class="btn" style="--c:${me.color}" data-act="closeToGroup">Tiếp tục ➜</button>`);
   view.autoBack=setTimeout(()=>{if($('.overlay')){closeOverlay();go('group')}},3500)};
 A.closeToGroup=()=>{clearTimeout(view.autoBack);closeOverlay();SFX.click();go('group')};
+A.closeToTeacher=()=>{closeOverlay();SFX.click();openTeacher()};
+A.coRate=el=>{const t=+el.dataset.t,old=tst&&tst.votes.find(v=>v.from===0&&v.to===t);SFX.whoosh();
+  go('rate',{t,co:true,draft:old?{scores:{...old.scores},good:old.good,bad:old.bad}:{scores:{},good:'',bad:''}})};
+A.setMode=el=>{const m=el.dataset.m;if(!tst||tst.mode===m)return;tst.mode=m;SFX.pop();render(false);
+  tAct('setMode',{mode:m},'🎯 Kiểu chấm: '+MODE_NAME[m])};
+A.setRatio=el=>{const r=+el.dataset.r;tst.ratio=r;SFX.pop();render(false);tAct('setMode',{ratio:r},`Điểm cô chiếm ${r}%`)};
 A.mute=()=>{SFX.muted=!SFX.muted;localStorage.setItem(MUTE_KEY,SFX.muted?'1':'0');updMute();SFX.click()};
 A.fullscreen=()=>{SFX.click();const d=document;if(d.fullscreenElement)d.exitFullscreen?.();else d.documentElement.requestFullscreen?.().catch(()=>toast('Trình duyệt này không hỗ trợ toàn màn hình'))};
 /* ----- giáo viên ----- */
@@ -689,8 +730,8 @@ A.viewVote=el=>{const [a,b]=el.dataset.k.split('>').map(Number),v=tst.votes.find
 A.setVote=el=>{const [a,b]=el.dataset.k.split('>').map(Number),s=el.dataset.st;if(s==='Loại'&&!confirm('Loại phiếu này khỏi kết quả?'))return;
   closeOverlay();SFX.whoosh();tAct('setVote',{from:a,to:b,st:s},s==='Loại'?'Đã loại phiếu':'Đã tính lại phiếu')};
 A.close=()=>{SFX.click();closeOverlay()};
-A.publish=()=>{const n=valid(tst.votes).length;if(n<12&&!confirm(`Mới có ${n}/12 phiếu. Vẫn công bố?`))return;SFX.whoosh();
-  go('reveal',{stage:'intro',rank:ranking(tst.votes),votes:tst.votes.slice(),lop:tst.lop,buoi:tst.buoi})};
+A.publish=()=>{const m=tst.mode||'hs',n=usedV(tst.votes,m).length;if(n<need(m)&&!confirm(`Mới có ${n}/${need(m)} phiếu. Vẫn công bố?`))return;SFX.whoosh();
+  go('reveal',{stage:'intro',rank:ranking(tst.votes,m,tst.ratio??50),votes:tst.votes.slice(),lop:tst.lop,buoi:tst.buoi,mode:m,ratio:tst.ratio??50})};
 A.startReveal=()=>{view.stage='podium';runId++;render();runPodium()};
 A.stage=el=>{const s=el.dataset.s;SFX.click();if(s==='podiumDone'){view.stage='podium';runId++;render();finishPodium();return}view.stage=s;runId++;render()};
 A.tab=el=>{view.tab=+el.dataset.g;SFX.pop();render(false)};
