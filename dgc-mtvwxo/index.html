@@ -628,7 +628,7 @@ S.reveal=()=>{const R=view.rank,stg=view.stage,m=view.mode||'hs',n=usedV(view.vo
 
 function render(anim=true){const fn=S[view.name]||S.home;
   $('#app').innerHTML=`<section class="screen ${anim?'enter':'still'}">${fn()}</section>`;
-  const b=view.name==='teacher'||view.name==='reveal'?(tlop?'Lớp '+tlop+' · Giáo viên':'Giáo viên'):(dev.lop?'Lớp '+dev.lop+(dev.group&&view.name!=='home'?' · '+G(dev.group).name:''):'Chưa chọn lớp');
+  const b=view.name==='teacher'||view.name==='reveal'||view.co?(tlop?'Lớp '+tlop+' · Giáo viên':'Giáo viên'):(dev.lop?'Lớp '+dev.lop+(dev.group&&view.name!=='home'?' · '+G(dev.group).name:''):'Chưa chọn lớp');
   $('#lopBadge').textContent=b}
 function go(name,extra={}){runId++;view=Object.assign({name},extra);render();scrollTo({top:0,behavior:'smooth'})}
 
